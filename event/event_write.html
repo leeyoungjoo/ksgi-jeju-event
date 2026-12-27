@@ -1,0 +1,41 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>행사 등록 | 한국SGI 제주</title>
+<meta name="description" content="행사 등록">
+<meta name="robots" content="noindex">
+<link rel="icon" href="../assets/img/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../assets/fonts/pretendard/pretendard.css">
+<link rel="stylesheet" href="../assets/css/style.css">
+</head>
+<body data-section="event">
+<main id="main">
+<div class="page-head"><div class="wrap"><h1>행사 등록</h1></div></div>
+<form id="form" class="wrap block form" hidden>
+<fieldset><legend>기본 정보</legend>
+<div class="f"><label for="title">행사명 <i>필수</i></label><input id="title" required maxlength="100"></div>
+<div class="f"><span class="lb" id="kwl">키워드 <i>1개 이상</i></span><div class="checks" id="kws" role="group" aria-labelledby="kwl"></div><small>먼저 고른 분야의 그림이 기본 포스터로 쓰입니다.</small></div>
+<div class="row"><div class="f"><label for="start_date">시작일 <i>필수</i></label><input id="start_date" type="date" required></div><div class="f"><label for="end_date">종료일</label><input id="end_date" type="date"><small>하루 행사면 비워 두세요.</small></div></div>
+<div class="f"><label for="time_text">시간</label><input id="time_text" maxlength="100" placeholder="예: 오후 2시 ~ 4시"></div>
+<div class="row"><div class="f"><label for="place">장소 <i>필수</i></label><input id="place" required maxlength="100"></div><div class="f"><label for="address">주소</label><input id="address" maxlength="150"><small>입력하면 상세 화면에 지도 버튼이 생깁니다.</small></div></div>
+<div class="row"><div class="f"><label for="target">대상</label><input id="target" maxlength="100"></div><div class="f"><label for="fee">참가비</label><input id="fee" maxlength="100"></div><div class="f"><label for="contact">문의</label><input id="contact" maxlength="100"></div></div></fieldset>
+<fieldset><legend>소개</legend>
+<div class="f"><label for="summary">한 줄 소개</label><input id="summary" maxlength="120"></div>
+<div class="f"><label for="body">상세 내용</label><textarea id="body" rows="10" maxlength="10000"></textarea></div>
+<div class="f"><label for="poster">포스터 이미지</label><div id="posterNow"></div><input id="poster" type="file" accept="image/jpeg,image/png,image/webp,image/gif"><small>JPG, PNG, WebP, GIF. 10MB 이하.</small></div></fieldset>
+<fieldset><legend>동영상</legend><ul id="videos" class="video-list"></ul>
+<div class="f"><label for="vurl">유튜브·비메오 주소</label><div class="inline"><input id="vurl" type="url" placeholder="https://www.youtube.com/watch?v=..."><button class="btn line" type="button" id="addUrl">추가</button></div></div>
+<div class="f"><label for="vfile">동영상 파일 올리기</label><input id="vfile" type="file" accept="video/mp4,video/webm,video/quicktime"><small id="vhelp"></small></div><p class="error" id="verr" role="alert"></p></fieldset>
+<label class="check"><input id="published" type="checkbox" checked> 등록하면 바로 공개</label>
+<p class="error" role="alert"></p><p class="btns"><button class="btn" type="submit">저장</button><a class="btn line" id="cancel" href="event_list.html">취소</a></p></form>
+</main>
+<noscript><p class="wrap">행사와 게시판을 보려면 자바스크립트를 켜 주세요. 문의: 064-758-7480</p></noscript>
+<script src="../assets/js/config.js"></script>
+<script src="../assets/js/vendor/supabase-2.121.0.js"></script>
+<script src="../assets/js/store.js"></script>
+<script src="../assets/js/common.js"></script>
+<script src="../assets/js/pages/event_write.js"></script>
+</body>
+</html>

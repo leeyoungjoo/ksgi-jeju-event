@@ -1,0 +1,33 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>후기 쓰기 | 한국SGI 제주</title>
+<meta name="description" content="행사후기 쓰기">
+<meta name="robots" content="noindex">
+<link rel="icon" href="../../assets/img/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../../assets/fonts/pretendard/pretendard.css">
+<link rel="stylesheet" href="../../assets/css/style.css">
+</head>
+<body data-section="board">
+<main id="main">
+<div class="page-head"><div class="wrap"><h1>후기 쓰기</h1></div></div>
+<form id="form" class="wrap block form">
+<div class="f"><label for="event_id">참여한 행사</label><select id="event_id"><option value="">선택 안 함</option></select></div>
+<div class="f"><label for="title">제목 <i>필수</i></label><input id="title" required maxlength="100"></div>
+<div class="f"><label for="body">내용 <i>필수</i></label><textarea id="body" rows="10" required maxlength="5000"></textarea></div>
+<div class="f"><label for="video_url">동영상 주소</label><input id="video_url" type="url" placeholder="https://www.youtube.com/watch?v=..."><small>유튜브나 비메오 주소를 넣으면 글 안에서 재생됩니다.</small></div>
+<div class="row"><div class="f"><label for="nickname">별명 <i>필수</i></label><input id="nickname" required maxlength="20" autocomplete="nickname"></div><div class="f"><label for="password">글 비밀번호 <i>필수</i></label><input id="password" type="password" required minlength="6" maxlength="50" autocomplete="off"><small id="pwHelp">6자 이상. 글을 고치거나 지울 때 필요합니다.</small></div></div>
+<div class="hp" aria-hidden="true"><label for="website">비워 두세요</label><input id="website" tabindex="-1" autocomplete="off"></div>
+<p class="note">별명과 내용은 누구나 볼 수 있습니다. 실명이나 전화번호 등 개인정보는 적지 말아 주세요.</p>
+<p class="error" role="alert"></p><p class="btns"><button class="btn" type="submit">등록</button><a class="btn line" id="cancel" href="list.html">취소</a></p></form>
+</main>
+<noscript><p class="wrap">행사와 게시판을 보려면 자바스크립트를 켜 주세요. 문의: 064-758-7480</p></noscript>
+<script src="../../assets/js/config.js"></script>
+<script src="../../assets/js/vendor/supabase-2.121.0.js"></script>
+<script src="../../assets/js/store.js"></script>
+<script src="../../assets/js/common.js"></script>
+<script src="../../assets/js/pages/free_write.js"></script>
+</body>
+</html>
