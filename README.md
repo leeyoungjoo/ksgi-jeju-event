@@ -10,7 +10,7 @@
 | SGI 소개 / 오시는길 | `/sgi/about.html`, `/sgi/contact_us.html` |
 | 행사안내 | `/event/event_list.html`, `/event/event_detail.html?id=번호` |
 | 행사 등록·수정 (관리자) | `/event/event_write.html` |
-| 행사후기 | `/board/free/list.html`, `write.html`, `view.html` |
+| 행사후기 (쓰기는 관리자) | `/board/free/list.html`, `write.html`, `view.html` |
 | 이용안내 (쓰기는 관리자) | `/board/faq/list.html`, `write.html`, `view.html` |
 | 관리자 로그인 | `/admin/login.html` (모든 페이지 맨 아래 '관리자') |
 
@@ -28,7 +28,7 @@
 1. 프로젝트를 만듭니다. 요금제는 무료(Spark) 그대로 둡니다. Google 애널리틱스는 꺼도 됩니다.
 2. Firestore Database를 만듭니다. 위치는 `asia-northeast3 (서울)`, 모드는 '프로덕션 모드'.
 3. Firestore의 '규칙' 탭에 `firebase/firestore.rules` 전체를 붙여 넣고 게시합니다.
-4. Authentication > 로그인 방법에서 **이메일/비밀번호**와 **익명**을 켭니다. (익명은 후기를 쓰는 방문자용)
+4. Authentication > 로그인 방법에서 **이메일/비밀번호**만 켭니다.
 5. Authentication > 사용자에서 관리자 이메일과 비밀번호를 추가하고, 만들어진 **사용자 UID**를 복사합니다.
 6. Firestore의 '데이터' 탭에서 컬렉션 `admins`를 만들고, 문서 ID에 그 UID를 넣어 저장합니다. 필드는 비워도 됩니다.
 7. 프로젝트 설정 > 내 앱에서 웹 앱을 추가하고, 나오는 `firebaseConfig` 값을 `assets/js/config.js`에 넣습니다. 공개되어도 되는 값입니다. (서비스 계정 키는 넣지 마세요.)
@@ -43,7 +43,7 @@ Vercel에서:
 
 - 행사: 유튜브·비메오 주소, 또는 MP4·WebM·MOV 파일. 여러 개 등록할 수 있습니다.
 - 파일은 1개 50MB까지입니다. `config.js`의 `maxVideoMB`로 바꿀 수 있지만, Vercel 무료 저장 공간은 전체 1GB입니다. 긴 영상은 유튜브를 권합니다.
-- 후기: 유튜브·비메오 주소만 받습니다. (비회원 파일 업로드는 악용 위험 때문에 막았습니다.)
+- 후기: 유튜브·비메오 주소를 넣을 수 있습니다.
 
 ## 고치는 곳
 

@@ -28,44 +28,15 @@ service cloud.firestore {
       allow delete: if isAdmin();
     }
 
-    // 후기: 익명 방문자가 작성. 수정·삭제는 글 비밀번호를 증명한 방문자와 관리자만
     match /reviews/{id} {
       function valid() {
         let d = request.resource.data;
-        return d.keys().hasOnly(['event_id', 'title', 'nickname', 'body', 'video_url', 'created_at'])
-          && (d.event_id == null || text(d.event_id, 1, 40))
-          && text(d.title, 1, 100) && text(d.nickname, 1, 20) && text(d.body, 1, 5000)
-          && (d.video_url == '' || d.video_url.matches('https://www[.]youtube[.]com/watch[?]v=[A-Za-z0-9_-]{11}') || d.video_url.matches('https://vimeo[.]com/[0-9]+(/[0-9a-fA-F]+)?'));
+        return text(d.title, 1, 100) && text(d.nickname, 1, 20) && text(d.body, 1, 5000)
+          && (d.event_id == null || text(d.event_id, 1, 40)) && text(d.video_url, 0, 200);
       }
-      function unlocked() { return request.auth != null && exists(path('review_unlocks', id + '_' + request.auth.uid)); }
       allow read: if true;
-      allow create: if request.auth != null && valid() && request.resource.data.created_at == request.time
-        && existsAfter(path('review_secrets', id))
-        && getAfter(path('throttle', request.auth.uid)).data.at == request.time;
-      allow update: if unlocked() && valid() && request.resource.data.created_at == resource.data.created_at;
-      allow delete: if unlocked() || isAdmin();
-    }
-
-    // 비밀번호 해시: 아무도 읽을 수 없고, 글과 함께 한 번만 만들어짐
-    match /review_secrets/{id} {
-      allow create: if request.auth != null && !exists(path('reviews', id)) && existsAfter(path('reviews', id))
-        && request.resource.data.keys().hasOnly(['hash']) && request.resource.data.hash.matches('[0-9a-f]{64}');
-      allow delete: if isAdmin() || (request.auth != null && exists(path('review_unlocks', id + '_' + request.auth.uid)));
-    }
-
-    // 비밀번호 확인: 증명값의 해시가 저장된 값과 같을 때만 기록됨. 읽을 수 없음
-    match /review_unlocks/{key} {
-      function owner() { return request.auth != null && key.split('_').size() == 2 && key.split('_')[1] == request.auth.uid; }
-      allow create, update: if owner() && request.resource.data.keys().hasOnly(['proof'])
-        && hashing.sha256(request.resource.data.proof).toHexString().lower() == get(path('review_secrets', key.split('_')[0])).data.hash;
-      allow delete: if owner();
-    }
-
-    // 도배 방지: 방문자마다 30초에 한 건
-    match /throttle/{uid} {
-      allow create: if request.auth != null && request.auth.uid == uid && request.resource.data.keys().hasOnly(['at']) && request.resource.data.at == request.time;
-      allow update: if request.auth != null && request.auth.uid == uid && request.resource.data.keys().hasOnly(['at']) && request.resource.data.at == request.time
-        && request.time > resource.data.at + duration.value(30, 's');
+      allow create, update: if isAdmin() && valid();
+      allow delete: if isAdmin();
     }
   }
 }

@@ -22,7 +22,7 @@
   });
   KJ.run($('#reviews'), async () => {
     const { rows } = await store.reviews.list({ size: 4 });
-    $('#reviews').innerHTML = rows.map(r => `<li><a href="${url('board/free/view.html?id=' + r.id)}"><strong>${esc(r.title)}</strong><span>${KJ.stamp(r.created_at)}</span></a></li>`).join('') || '<li class="none">첫 후기를 남겨 주세요.</li>';
+    $('#reviews').innerHTML = rows.map(r => `<li><a href="${url('board/free/view.html?id=' + r.id)}"><strong>${esc(r.title)}</strong><span>${KJ.stamp(r.created_at)}</span></a></li>`).join('') || '<li class="none">등록된 후기가 없습니다.</li>';
   });
   KJ.run($('#faqs'), async () => {
     const rows = await store.faqs.list();

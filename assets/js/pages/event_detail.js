@@ -17,7 +17,7 @@
     el.innerHTML = `<div class="detail-top"><div class="poster">${KJ.poster(e)}</div><div>
       <p>${KJ.badge(e)} ${KJ.tags(e)}</p><h1>${esc(e.title)}${e.published ? '' : ' (비공개)'}</h1>${e.summary ? `<p class="lead">${esc(e.summary)}</p>` : ''}
       <dl class="info">${row('날짜', KJ.fmtRange(e))}${row('시간', esc(e.time_text))}${row('장소', esc(e.place) + (e.address ? `<br><small>${esc(e.address)}</small>` : ''))}${row('대상', esc(e.target))}${row('참가비', esc(e.fee))}${row('문의', esc(e.contact))}</dl>
-      <p class="btns">${past ? `<a class="btn" href="${url('board/free/write.html?event=' + e.id)}">후기 쓰기</a>` : '<button class="btn" type="button" id="cal">내 캘린더에 추가</button>'}<button class="btn line" type="button" id="share">공유하기</button>
+      <p class="btns">${past ? '' : '<button class="btn" type="button" id="cal">내 캘린더에 추가</button>'}<button class="btn line" type="button" id="share">공유하기</button>
       ${e.address ? `<a class="btn line" target="_blank" rel="noopener" href="https://map.naver.com/p/search/${q}">네이버 지도</a><a class="btn line" target="_blank" rel="noopener" href="https://map.kakao.com/link/search/${q}">카카오맵</a>` : ''}</p>
       <p class="btns admin-only"><a class="btn small" href="event_write.html?id=${e.id}">수정</a><button class="btn small danger" type="button" id="del">삭제</button></p></div></div>
       ${e.videos.length ? `<section><h2>행사 영상</h2><div class="videos${e.videos.length === 1 ? ' one' : ''}">${e.videos.map(KJ.videoHTML).join('')}</div></section>` : ''}
@@ -40,7 +40,7 @@
     };
     if (e.start_date <= KJ.today()) {
       const { rows, total } = await KJ.store.reviews.list({ eventId: e.id, size: 5 });
-      $('#rv').innerHTML = `<div class="block-head"><h2>참여 후기${total ? ' ' + total : ''}</h2><a href="${url('board/free/write.html?event=' + e.id)}">후기 쓰기</a></div><ul class="lines">${rows.map(r => `<li><a href="${url('board/free/view.html?id=' + r.id)}"><strong>${esc(r.title)}</strong><span>${esc(r.nickname)}</span></a></li>`).join('') || '<li class="none">첫 후기를 남겨 주세요.</li>'}</ul>`;
+      if (total || await KJ.admin) $('#rv').innerHTML = `<div class="block-head"><h2>행사후기${total ? ' ' + total : ''}</h2><a class="admin-only" href="${url('board/free/write.html?event=' + e.id)}">후기 쓰기</a></div><ul class="lines">${rows.map(r => `<li><a href="${url('board/free/view.html?id=' + r.id)}"><strong>${esc(r.title)}</strong><span>${esc(r.nickname)}</span></a></li>`).join('') || '<li class="none">등록된 후기가 없습니다.</li>'}</ul>`;
     }
   });
 })();

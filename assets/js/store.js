@@ -5,7 +5,6 @@
   const today = () => new Date().toLocaleDateString('sv-SE', { timeZone: 'Asia/Seoul' });
   const addDays = (iso, n) => { const d = new Date(iso + 'T00:00:00Z'); d.setUTCDate(d.getUTCDate() + n); return d.toISOString().slice(0, 10); };
   const mediaRefs = ev => ev ? [ev.poster, ...(ev.videos || []).filter(v => v.type === 'file').map(v => v.ref)].filter(Boolean) : [];
-  const MSG_PW = '비밀번호가 맞지 않습니다.';
 
   /* 처음 들어갈 실제 행사와 이용안내 */
   const basicEvent = () => ({ title: '변혁의 첫걸음 - 인권교육의 힘 展', keywords: ['평화', '교육'], start_date: '2026-11-20', end_date: '2026-12-05', time_text: '오전 11시 ~ 오후 5시 (11월 21·24·25·28일, 12월 1일은 오후 9시까지)', place: '서제주희망문화회관 3층 전시실', address: '제주시 월광로 59', target: '', fee: '무료', contact: '', poster: '', videos: [], published: true,
@@ -16,8 +15,8 @@
       ['행사 참여', '참가 대상과 참가비는 어떻게 되나요?', "행사마다 다릅니다. 행사 상세 화면의 '대상'과 '참가비' 항목을 확인해 주세요.\n표시되지 않은 내용은 064-758-7480으로 문의해 주세요."],
       ['방문·교통', '한국SGI 제주는 어디에 있나요?', '제주특별자치도 제주시 임항로 258 (건입동)입니다.\nSGI > 오시는길 메뉴에서 지도와 길찾기를 이용할 수 있습니다. 행사 장소는 행사마다 다를 수 있으니 상세 화면을 꼭 확인해 주세요.'],
       ['방문·교통', '주차할 수 있나요?', '주차 가능 여부는 행사 장소와 규모에 따라 달라집니다. 방문 전에 064-758-7480으로 확인해 주세요.'],
-      ['커뮤니티', '행사후기는 누구나 쓸 수 있나요?', '네. 회원가입 없이 별명과 비밀번호만 입력하면 글을 남길 수 있습니다.\n비밀번호는 글을 고치거나 지울 때 필요하니 꼭 기억해 주세요.'],
-      ['커뮤니티', '후기에 동영상을 올릴 수 있나요?', '유튜브나 비메오에 올린 영상의 주소를 글쓰기 화면에 붙여 넣으면 후기에서 바로 재생됩니다.']
+      ['커뮤니티', '행사후기는 누가 작성하나요?', '한국SGI 제주 관리자가 행사 현장 이야기와 소감을 정리해 올립니다.\n후기에 대한 문의는 064-758-7480으로 연락해 주세요.'],
+      ['커뮤니티', '지난 행사 영상은 어디에서 볼 수 있나요?', "행사안내의 '지난 행사'에서 볼 수 있습니다. 영상이 있는 행사에는 '영상' 표시가 붙습니다."]
   ].map(([category, title, body], i) => ({ category, title, body, sort_order: (i + 1) * 10 }));
 
   /* ───────── 실제 운영: Firebase(글) + Vercel Blob(파일) ───────── */
@@ -44,25 +43,10 @@
     const isAdmin = async () => {
       await auth.authStateReady();
       const u = auth.currentUser;
-      if (!u || u.isAnonymous) return false;
+      if (!u) return false;
       if (!adminCache || adminCache.uid !== u.uid) adminCache = { uid: u.uid, ok: !!(await get('admins', u.uid)) };
       return adminCache.ok;
     };
-
-    /* 후기 비밀번호: 원문은 보내지 않는다. 비밀번호로 만든 증명값을 보안 규칙이 저장된 해시와 비교한다. */
-    const hex = buf => [...new Uint8Array(buf)].map(x => x.toString(16).padStart(2, '0')).join('');
-    const enc = s => new TextEncoder().encode(s);
-    const proofOf = async (id, pw) => {
-      const k = await crypto.subtle.importKey('raw', enc(pw), 'PBKDF2', false, ['deriveBits']);
-      return hex(await crypto.subtle.deriveBits({ name: 'PBKDF2', hash: 'SHA-256', salt: enc('ksgi-jeju:' + id), iterations: 100000 }, k, 256));
-    };
-    const visitor = async () => { await auth.authStateReady(); return (auth.currentUser || (await guard(F.signInAnonymously(auth))).user).uid; };
-    const unlock = async (id, pw) => {
-      const r = ref('review_unlocks', id + '_' + await visitor());
-      await guard(F.setDoc(r, { proof: await proofOf(id, pw) }), MSG_PW);
-      return r;
-    };
-    const fields = r => ({ event_id: r.event_id || null, title: r.title, nickname: r.nickname, body: r.body, video_url: r.video_url || '' });
 
     const isBlob = r => /^https:\/\/[a-z0-9]+\.public\.blob\.vercel-storage\.com\//.test(r);
     const dropFiles = async refs => {
@@ -113,30 +97,8 @@
           return { rows: cut(r), total: n.data().count };
         },
         get: id => get('reviews', id),
-        async create(r) {
-          const uid = await visitor(), d = ref('reviews'), b = F.writeBatch(db);
-          const hash = hex(await crypto.subtle.digest('SHA-256', enc(await proofOf(d.id, r.password))));
-          b.set(d, { ...fields(r), created_at: F.serverTimestamp() });
-          b.set(ref('review_secrets', d.id), { hash });
-          b.set(ref('throttle', uid), { at: F.serverTimestamp() });
-          await guard(b.commit(), '방금 글을 등록하셨습니다. 30초 뒤에 다시 시도해 주세요.');
-          return d.id;
-        },
-        async update(id, r) {
-          const u = await unlock(id, r.password), b = F.writeBatch(db);
-          b.update(ref('reviews', id), fields(r)); b.delete(u);
-          await guard(b.commit());
-        },
-        async remove(id, pw) {
-          const u = await unlock(id, pw), b = F.writeBatch(db);
-          b.delete(ref('reviews', id)); b.delete(ref('review_secrets', id)); b.delete(u);
-          await guard(b.commit());
-        },
-        async adminRemove(id) {
-          const b = F.writeBatch(db);
-          b.delete(ref('reviews', id)); b.delete(ref('review_secrets', id));
-          await guard(b.commit(), NOADMIN);
-        }
+        save: r => save('reviews', r),
+        remove: id => erase('reviews', id)
       },
       async upload(file) {
         const ext = (file.name.split('.').pop() || 'bin').toLowerCase().replace(/[^a-z0-9]/g, '') || 'bin';
@@ -152,7 +114,7 @@
 
   /* ───────── 체험 모드: localStorage + IndexedDB ───────── */
   function local() {
-    const KEY = 'ksgi-jeju-demo-v1';
+    const KEY = 'ksgi-jeju-demo-v2';
     let mem;
     const load = () => {
       if (mem) return mem;
@@ -170,8 +132,6 @@
     };
     const drop = (t, id) => { load()[t] = load()[t].filter(r => r.id !== Number(id)); commit(); };
     const copy = v => JSON.parse(JSON.stringify(v));
-    const hash = s => { let h = 5381; for (const c of 'kj' + s) h = (h * 33 ^ c.codePointAt(0)) >>> 0; return h; }; // 체험용 확인값일 뿐, 보안 기능이 아님
-    const strip = ({ pw, ...r }) => copy(r);
     const idb = (mode, fn) => new Promise((res, rej) => {
       const o = indexedDB.open('ksgi-jeju-media', 1);
       o.onupgradeneeded = () => o.result.createObjectStore('files');
@@ -209,13 +169,11 @@
         async list({ page = 1, size = 10, q = '', eventId } = {}) {
           const rows = load().reviews.filter(r => (!eventId || String(r.event_id) === String(eventId)) && r.title.toLowerCase().includes(q.toLowerCase()))
             .sort((a, b) => b.created_at.localeCompare(a.created_at));
-          return { rows: rows.slice((page - 1) * size, page * size).map(strip), total: rows.length };
+          return { rows: rows.slice((page - 1) * size, page * size).map(copy), total: rows.length };
         },
-        async get(id) { const r = find('reviews', id); return r && strip(r); },
-        async create({ password, ...r }) { return put('reviews', { ...r, pw: hash(password) }); },
-        async update(id, { password, ...r }) { if (find('reviews', id)?.pw !== hash(password)) throw new Error(MSG_PW); put('reviews', { ...r, id }); },
-        async remove(id, pw) { if (find('reviews', id)?.pw !== hash(pw)) throw new Error(MSG_PW); drop('reviews', id); },
-        adminRemove: async id => drop('reviews', id)
+        async get(id) { const r = find('reviews', id); return copy(r); },
+        save: async r => put('reviews', r),
+        remove: async id => drop('reviews', id)
       },
       async upload(file) { const k = Date.now() + '-' + Math.random().toString(36).slice(2); await idb('readwrite', s => s.put(file, k)); return 'idb:' + k; },
       discard: dropFiles,
@@ -240,7 +198,7 @@
           { ...basicEvent(), id: 5, created_at: '2026-11-20T00:00:00Z' }
         ],
         reviews: [
-          { id: 1, event_id: null, title: '행사후기 게시판 이용 방법', nickname: '운영자', video_url: '', pw: 0, created_at: at(-1) + 'T01:00:00Z', body: '행사에 다녀오신 뒤 느낀 점을 자유롭게 남겨 주세요.\n\n참여한 행사를 선택하면 해당 행사 안내 화면에도 후기가 함께 표시됩니다. 유튜브나 비메오 영상 주소를 넣으면 글 안에서 바로 재생됩니다.\n\n다른 분의 얼굴이나 이름, 연락처가 드러나는 내용은 본인의 동의를 받은 뒤 올려 주세요.' }
+{ id: 1, event_id: 5, title: '[예시] 전시를 마치며', nickname: C.siteName, video_url: '', created_at: at(-1) + 'T01:00:00Z', body: '행사를 마친 뒤 현장 이야기와 소감을 이곳에 정리해 올립니다.\n\n화면 구성을 보여드리기 위한 예시 글입니다.' }
         ],
         faqs: basicFaqs().map((f, i) => ({ ...f, id: i + 1, created_at: at(-1) + 'T00:00:00Z' }))
       };
