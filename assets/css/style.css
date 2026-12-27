@@ -82,8 +82,8 @@ h1{font-size:clamp(32px,4.2vw,50px)}h2{font-size:clamp(26px,2.8vw,36px)}h3{font-
 .lines a>span{color:var(--soft);font-size:15px;flex:none}.lines .t{flex:1!important;font-size:17px!important;color:var(--ink)!important}
 .lines em{display:block;font-style:normal;font-size:15px;color:var(--blue)}
 .lines .none{padding:32px 4px;color:var(--soft)}
-.page-head{background:#1d4a85 url(../img/hero.svg) 50% 62%/cover;position:relative;color:#fff}
-.page-head::before{content:"";position:absolute;inset:0;background:linear-gradient(90deg,#0a2750e6,#0a2750a6 45%,#0a275026)}
+.page-head{background:#1d4a85 url(../img/hero-photo.webp) 50% 61%/cover;position:relative;color:#fff}
+.page-head::before{content:"";position:absolute;inset:0;background:linear-gradient(90deg,#0a2750cc,#0a275080 45%,#0a27501a)}
 .page-head .wrap{position:relative;padding-block:clamp(56px,7.5vw,104px)}.page-head p{margin-top:12px;font-size:18px}
 .filters{display:flex;flex-wrap:wrap;gap:16px 32px;align-items:center;padding-bottom:26px;border-bottom:1px solid var(--line)}
 .filters form,.count-row form{display:flex;gap:8px;margin-left:auto}.count-row form{margin:0}.filters form input{width:220px}
