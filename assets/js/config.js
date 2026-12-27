@@ -1,11 +1,15 @@
 /* 사이트 설정: 이 파일만 고치면 모든 페이지에 반영됩니다. */
-window.KJ_CONFIG = {
-  // Supabase > Project Settings > API 의 값. 비워 두면 '체험 모드'로 동작합니다.
-  // 여기에는 공개용(publishable / anon) 키만 넣으세요. secret / service_role 키는 절대 넣지 마세요.
-  supabaseUrl: '',
-  supabaseKey: '',
+globalThis.KJ_CONFIG = {
+  // Firebase 콘솔 > 프로젝트 설정 > 내 앱(웹)의 firebaseConfig 값.
+  // 비워 두면 '체험 모드'로 동작합니다. 이 값들은 공개되어도 되는 값이며, 권한은 firebase/firestore.rules가 지킵니다.
+  firebase: {
+    apiKey: '',
+    authDomain: '',
+    projectId: '',
+    appId: ''
+  },
 
-  // 직접 올리는 동영상 1개의 최대 크기(MB). Supabase 무료 요금제의 파일 한도에 맞춘 값입니다.
+  // 직접 올리는 동영상 1개의 최대 크기(MB). Vercel Blob 무료 저장 공간(1GB)을 아끼기 위한 값입니다.
   maxVideoMB: 50,
 
   siteName: '한국SGI 제주',

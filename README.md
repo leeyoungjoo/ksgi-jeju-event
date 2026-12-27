@@ -1,6 +1,6 @@
 # 한국SGI 제주 행사 홍보 사이트
 
-`index.html`을 브라우저로 열면 바로 볼 수 있습니다. 빌드 과정은 없습니다.
+`index.html`을 브라우저로 열면 바로 볼 수 있습니다. 빌드 과정은 없습니다. GitHub에 푸시하면 Vercel에 자동으로 배포됩니다.
 
 ## 페이지
 
@@ -17,24 +17,32 @@
 ## 두 가지 동작 모드
 
 - **체험 모드** (현재): 등록한 행사·후기·동영상이 **그 브라우저에만** 저장됩니다. 다른 사람에게는 보이지 않습니다. `[예시]` 행사는 실제 행사가 아닙니다.
-- **운영 모드**: 아래처럼 Supabase를 연결하면 모두가 같은 내용을 봅니다. 예시 행사와 안내 띠는 사라집니다.
+- **운영 모드**: 아래처럼 Firebase를 연결하면 모두가 같은 내용을 봅니다. 예시 행사와 안내 띠는 사라집니다.
+
+글(행사·후기·이용안내)은 Firebase Firestore에, 직접 올린 포스터·동영상 파일은 Vercel Blob에 저장합니다. Firebase의 파일 저장소는 유료(Blaze) 요금제에서만 쓸 수 있기 때문입니다.
 
 ## 운영 모드로 바꾸기
 
-1. [Supabase](https://supabase.com)에서 이 사이트 전용 프로젝트를 만듭니다.
-2. SQL Editor에 `supabase/schema.sql` 전체를 붙여 넣고 한 번 실행합니다.
-3. Authentication > Users에서 관리자 계정을 만들고, SQL Editor에서 관리자로 지정합니다.
-   ```sql
-   insert into public.admins select id from auth.users where email = '관리자이메일';
-   ```
-4. Authentication 설정에서 일반 회원가입(Allow new users to sign up)을 끕니다.
-5. `assets/js/config.js`에 프로젝트 URL과 **공개용(publishable/anon)** 키를 넣습니다. `secret`/`service_role` 키는 절대 넣지 마세요.
-6. 사이트 폴더를 Vercel 같은 정적 호스팅에 올립니다. `vercel.json`에 보안 설정이 들어 있습니다.
+[Firebase 콘솔](https://console.firebase.google.com)에서:
+
+1. 프로젝트를 만듭니다. 요금제는 무료(Spark) 그대로 둡니다. Google 애널리틱스는 꺼도 됩니다.
+2. Firestore Database를 만듭니다. 위치는 `asia-northeast3 (서울)`, 모드는 '프로덕션 모드'.
+3. Firestore의 '규칙' 탭에 `firebase/firestore.rules` 전체를 붙여 넣고 게시합니다.
+4. Authentication > 로그인 방법에서 **이메일/비밀번호**와 **익명**을 켭니다. (익명은 후기를 쓰는 방문자용)
+5. Authentication > 사용자에서 관리자 이메일과 비밀번호를 추가하고, 만들어진 **사용자 UID**를 복사합니다.
+6. Firestore의 '데이터' 탭에서 컬렉션 `admins`를 만들고, 문서 ID에 그 UID를 넣어 저장합니다. 필드는 비워도 됩니다.
+7. 프로젝트 설정 > 내 앱에서 웹 앱을 추가하고, 나오는 `firebaseConfig` 값을 `assets/js/config.js`에 넣습니다. 공개되어도 되는 값입니다. (서비스 계정 키는 넣지 마세요.)
+
+Vercel에서:
+
+8. 프로젝트의 Storage에서 **공개(Public) Blob 저장소**를 만들어 연결하고 다시 배포합니다. `BLOB_READ_WRITE_TOKEN`이 자동으로 등록됩니다. 연결 전에도 유튜브·비메오 주소 등록은 됩니다.
+
+마지막으로 사이트에 관리자로 로그인해 행사안내 화면의 '기본 내용 넣기'를 누르면 인권교육 전시와 이용안내가 등록됩니다.
 
 ## 동영상
 
 - 행사: 유튜브·비메오 주소, 또는 MP4·WebM·MOV 파일. 여러 개 등록할 수 있습니다.
-- 파일은 1개 50MB까지입니다. `config.js`의 `maxVideoMB`와 Supabase의 파일 한도를 함께 바꾸면 늘릴 수 있습니다. 긴 영상은 유튜브를 권합니다.
+- 파일은 1개 50MB까지입니다. `config.js`의 `maxVideoMB`로 바꿀 수 있지만, Vercel 무료 저장 공간은 전체 1GB입니다. 긴 영상은 유튜브를 권합니다.
 - 후기: 유튜브·비메오 주소만 받습니다. (비회원 파일 업로드는 악용 위험 때문에 막았습니다.)
 
 ## 고치는 곳

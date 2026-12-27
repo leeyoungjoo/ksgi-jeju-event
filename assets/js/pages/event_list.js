@@ -10,7 +10,8 @@
   $('#search').onsubmit = e => { e.preventDefault(); location.href = href({ q: $('#q').value.trim() }); };
   KJ.run($('#list'), async () => {
     const q = f.q.toLowerCase();
-    const rows = (await KJ.store.events.list()).filter(e => {
+    const all = await KJ.store.events.list();
+    const rows = all.filter(e => {
       const past = KJ.status(e).key === 'past';
       return (f.when === 'all' || (f.when === 'past') === past) && (!f.keyword || e.keywords.includes(f.keyword)) && (!q || (e.title + ' ' + e.place + ' ' + e.summary).toLowerCase().includes(q));
     });
@@ -19,5 +20,9 @@
     $('#list').innerHTML = rows.slice((page - 1) * SIZE, page * SIZE).map(KJ.eventCard).join('') || `<li class="wide">${KJ.empty('조건에 맞는 행사가 없습니다.', '다른 키워드를 고르거나 지난 행사를 확인해 보세요.', `<a class="btn line" href="event_list.html?when=all">전체 행사 보기</a>`)}</li>`;
     $('#pager').innerHTML = KJ.pager(page, Math.ceil(rows.length / SIZE), n => href({ page: n }));
     KJ.hydrate($('#list'));
+    if (!all.length && !KJ.store.demo && await KJ.admin) {
+      $('#list').insertAdjacentHTML('beforeend', `<li class="wide"><button class="btn" type="button" id="basics">기본 내용 넣기</button> 인권교육 전시와 자주 묻는 안내를 한 번에 등록합니다.</li>`);
+      $('#basics').onclick = async ev => { ev.target.disabled = true; try { await KJ.store.importBasics(); KJ.flash('기본 내용을 등록했습니다.'); location.reload(); } catch (e) { KJ.toast(e.message); ev.target.disabled = false; } };
+    }
   });
 })();

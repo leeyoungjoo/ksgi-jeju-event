@@ -6,7 +6,7 @@
   const $ = (s, el = document) => el.querySelector(s);
   const esc = v => String(v ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
   const params = new URLSearchParams(location.search);
-  const idParam = () => /^\d+$/.test(params.get('id') || '') ? Number(params.get('id')) : null;
+  const idParam = () => /^[\w-]{1,40}$/.test(params.get('id') || '') ? params.get('id') : null;
   const ART = { 평화: 'peace', 문화: 'culture', 교육: 'education', 나눔: 'sharing' };
 
   /* 날짜 */
@@ -67,7 +67,7 @@
   const poster = e => `<img alt="" loading="lazy" data-media="${esc(e.poster || `assets/img/${ART[e.keywords[0]] || 'peace'}.svg`)}">`;
   const tags = e => `<span class="tags">${e.keywords.map(k => `<span class="tag ${ART[k] || ''}">${esc(k)} 행사</span>`).join('')}</span>`;
   const badge = e => { const s = status(e); return `<span class="badge ${s.key}">${s.label}</span>`; };
-  const eventCard = e => `<li class="card"><a href="${url('event/event_detail.html?id=' + Number(e.id))}">
+  const eventCard = e => `<li class="card"><a href="${url('event/event_detail.html?id=' + esc(e.id))}">
     <span class="thumb">${poster(e)}${badge(e)}${(e.videos || []).length ? '<span class="has-video">영상</span>' : ''}</span>
     ${tags(e)}<strong>${esc(e.title)}${e.published ? '' : ' (비공개)'}</strong>
     <span class="meta">${fmtRange(e)}</span><span class="meta">${esc(e.place)}</span></a></li>`;
@@ -119,6 +119,7 @@
   ];
   const path = location.href.slice(ROOT.length).split('#')[0];
   const cur = p => (path === p || (path.startsWith(p + '?') && !path.includes('when=past'))) ? ' aria-current="page"' : '';
+  if (S.demo) document.head.insertAdjacentHTML('beforeend', '<meta name="robots" content="noindex">'); // 예시 내용이 검색되지 않도록
   const header = document.createElement('header');
   header.className = 'top';
   header.innerHTML = `<a class="skip" href="#main">본문 바로가기</a>
