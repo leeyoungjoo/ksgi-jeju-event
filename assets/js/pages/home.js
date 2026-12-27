@@ -1,9 +1,5 @@
 (async () => {
   const { $, esc, url, store } = KJ;
-  /* 비짓제주 사진을 못 불러오면 준비된 그림으로 대신한다 */
-  const hero = $('#heroImg'), fallback = () => { hero.onerror = null; hero.src = url('assets/img/hero.svg'); $('#heroCredit').hidden = true; };
-  hero.onerror = fallback;
-  if (hero.complete && !hero.naturalWidth) fallback();
   const next = $('#next'), latest = $('#latest');
   KJ.run(latest, async () => {
     const all = await store.events.list();
