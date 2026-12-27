@@ -120,11 +120,12 @@
   const path = location.href.slice(ROOT.length).split('#')[0];
   const cur = p => (path === p || (path.startsWith(p + '?') && !path.includes('when=past'))) ? ' aria-current="page"' : '';
   if (S.demo) document.head.insertAdjacentHTML('beforeend', '<meta name="robots" content="noindex">'); // 예시 내용이 검색되지 않도록
+  const LOGO = `<a class="logo" href="${url('index.html')}"><img src="${url('assets/img/logo.svg')}" width="163" height="46" alt="한국SGI"><span>제주</span></a>`;
   const header = document.createElement('header');
   header.className = 'top';
   header.innerHTML = `<a class="skip" href="#main">본문 바로가기</a>
     ${S.demo ? `<p class="demo">체험 모드입니다. [예시] 행사는 실제 행사가 아니며, 등록한 내용은 지금 이 브라우저에만 저장됩니다.</p>` : ''}
-    <div class="bar"><a class="logo" href="${url('index.html')}">${esc(C.siteName)}</a>
+    <div class="bar">${LOGO}
     <button class="menu-btn" type="button" aria-expanded="false" aria-controls="gnb">메뉴</button>
     <nav id="gnb" aria-label="주 메뉴"><ul>${MENU.map(([n, k, h, sub]) => `<li class="${here === k ? 'on' : ''}"><a href="${url(h)}">${n}</a><ul>${sub.map(([t, p]) => `<li><a href="${url(p)}"${cur(p)}>${t}</a></li>`).join('')}</ul></li>`).join('')}</ul></nav></div>`;
   document.body.prepend(header);
@@ -134,7 +135,7 @@
   document.addEventListener('keydown', e => { if (e.key === 'Escape' && header.classList.contains('open')) { setMenu(false); mb.focus(); } });
 
   const footer = document.createElement('footer');
-  footer.innerHTML = `<div class="wrap"><div><strong>${esc(C.siteName)}</strong><p>${esc(C.address)}<br>전화 <a href="tel:${esc(C.phone)}">${esc(C.phone)}</a></p></div>
+  footer.innerHTML = `<div class="wrap"><div>${LOGO}<p>${esc(C.address)}<br>전화 <a href="tel:${esc(C.phone)}">${esc(C.phone)}</a></p></div>
     <nav aria-label="바로가기"><a href="${url('sgi/contact_us.html')}">오시는길</a><a href="${url('board/faq/list.html')}">이용안내</a><a href="${esc(C.officialSite)}" target="_blank" rel="noopener">한국SGI 공식 홈페이지</a><span id="adminLink"></span></nav></div>`;
   document.body.append(footer);
   const admin = S.isAdmin().catch(() => false);

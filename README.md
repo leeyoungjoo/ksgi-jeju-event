@@ -53,4 +53,4 @@ Vercel에서:
 
 ## 글꼴
 
-제목은 제주한라산체를 웹용으로 줄인 것(`tamna-title`), 본문은 Pretendard입니다. 둘 다 SIL OFL이며 라이선스 파일은 `assets/fonts`에 있습니다.
+제목은 Noto Serif KR, 본문은 Pretendard입니다. 둘 다 SIL OFL이며 라이선스 파일은 `assets/fonts`에 있습니다.
