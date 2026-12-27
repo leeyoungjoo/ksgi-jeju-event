@@ -54,3 +54,9 @@ Vercel에서:
 ## 글꼴
 
 제목은 Noto Serif KR, 본문은 Pretendard입니다. 둘 다 SIL OFL이며 라이선스 파일은 `assets/fonts`에 있습니다.
+
+## 카카오 지도 (오시는길)
+
+1. [카카오 디벨로퍼스](https://developers.kakao.com)에서 앱을 만들고 **카카오맵 > 사용 설정**을 ON으로 바꿉니다.
+2. **앱 > 플랫폼 키 > JavaScript 키**의 **JavaScript SDK 도메인**에 사이트 주소(`https://ksgi-jeju-event.vercel.app`)를 등록합니다.
+3. JavaScript 키를 `assets/js/config.js`의 `kakaoMapKey`에 넣습니다. 비어 있거나 지도를 불러오지 못하면 구글 지도가 나옵니다.
