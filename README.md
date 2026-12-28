@@ -1,6 +1,6 @@
 # 한국SGI 제주 행사 홍보 사이트
 
-`index.html`을 브라우저로 열면 바로 볼 수 있습니다. 빌드 과정은 없습니다. GitHub에 푸시하면 Vercel에 미리보기가 만들어지고, 정식 주소(https://ksgi-jeju-event.vercel.app)에는 Vercel의 Production Branch로 지정된 브랜치만 자동 반영됩니다.
+`index.html`을 브라우저로 열면 바로 볼 수 있습니다. 빌드 과정은 없습니다. `main` 브랜치에 푸시하면 정식 주소(https://ksgi-jeju-event.vercel.app)에 자동 반영되고, 다른 브랜치에 푸시하면 Vercel에 미리보기만 만들어집니다.
 
 ## 페이지
 
