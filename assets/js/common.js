@@ -218,8 +218,9 @@
 
   /* ───────── 스크롤하면 모듈이 차례로 떠오름 ─────────
      나중에 불러온 목록도 잡히도록 본문 변화를 지켜본다. 입력 화면과 '동작 줄이기' 설정에서는 쓰지 않는다. */
-  const MODULES = '.next>.wrap>*,.block-head,.kinds h2,.kinds li,.cards>li,.lines>li,.feature-video>*,.prose-2>h2,.prose-2>div,.values>li,.block>h2,.acts>article,.history>li,.contact>*,.filters,.count-row,.faq>details,.ask,.detail-top>*,.body>h2,.body>p,.set,#detail .video,.post>h1,.post>.by,.post>.linked,.post>.video,.empty';
+  const MODULES = '.block-head,.kinds h2,.kinds li,.cards>li,.lines>li,.feature-video>*,.prose-2>h2,.prose-2>div,.values>li,.block>h2,.acts>article,.history>li,.contact>*,.filters,.count-row,.faq>details,.ask,.detail-top>*,.body>h2,.body>p,.set,#detail .video,.post>h1,.post>.by,.post>.linked,.post>.video,.empty';
   const main = $('#main');
+  KJ.reveal = () => {};
   if (main && window.IntersectionObserver && !matchMedia('(prefers-reduced-motion: reduce)').matches) {
     const seen = new WeakSet();
     const io = new IntersectionObserver(es => es.filter(e => e.isIntersecting).forEach((e, i) => {
@@ -229,9 +230,10 @@
       n.addEventListener('animationend', function done(x) { if (x.target === n) { n.classList.remove('rv-on'); n.style.removeProperty('--rv'); n.removeEventListener('animationend', done); } });
     }), { rootMargin: '0px 0px -7% 0px' });
     const scan = root => [...(root.matches(MODULES) ? [root] : []), ...root.querySelectorAll(MODULES)].forEach(n => {
-      if (seen.has(n) || n.closest('form.form') || n.parentElement.closest('.rv,.rv-on')) return;
+      if (seen.has(n) || n.closest('form.form,.wait') || n.parentElement.closest('.rv,.rv-on')) return;
       seen.add(n); n.classList.add('rv'); io.observe(n);
     });
+    KJ.reveal = scan; // 불러오는 동안 숨겨 둔(.wait) 모듈을 나중에 등록할 때 사용
     scan(main);
     new MutationObserver(ms => ms.forEach(m => m.addedNodes.forEach(n => { if (n.nodeType === 1 && n.isConnected) scan(n); }))).observe(main, { childList: true, subtree: true });
   }

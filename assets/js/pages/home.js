@@ -1,8 +1,9 @@
 (async () => {
   const { $, esc, url, store } = KJ;
   const next = $('#next'), latest = $('#latest');
+  const showLatest = () => { const s = latest.closest('section'); s.classList.remove('wait'); KJ.reveal(s); };
   KJ.run(latest, async () => {
-    const all = await store.events.list();
+    const all = await store.events.list().catch(e => { next.innerHTML = '<p>행사 일정을 불러오지 못했습니다.</p>'; showLatest(); throw e; });
     const open = all.filter(e => KJ.status(e).key !== 'past').sort((a, b) => a.start_date.localeCompare(b.start_date));
     const past = all.filter(e => KJ.status(e).key === 'past');
     if (open[0]) {
@@ -12,7 +13,7 @@
     } else next.innerHTML = '<p>새 행사를 준비하고 있습니다.</p>';
     const show = [...open.slice(1), ...past].slice(0, 3);
     latest.innerHTML = (show.length ? show : open.slice(0, 1)).map(KJ.eventCard).join('') || `<li class="wide">${KJ.empty('등록된 행사가 없습니다.')}</li>`;
-    KJ.hydrate(latest);
+    KJ.hydrate(latest); showLatest();
     const v = all.find(e => e.videos.length);
     if (v) {
       $('#videoSec').hidden = false;
