@@ -4,7 +4,8 @@
   const KEYWORDS = ['평화', '문화', '교육', '나눔'];
   const today = () => new Date().toLocaleDateString('sv-SE', { timeZone: 'Asia/Seoul' });
   const addDays = (iso, n) => { const d = new Date(iso + 'T00:00:00Z'); d.setUTCDate(d.getUTCDate() + n); return d.toISOString().slice(0, 10); };
-  const mediaRefs = ev => ev ? [ev.poster, ...(ev.videos || []).filter(v => v.type === 'file').map(v => v.ref)].filter(Boolean) : [];
+  /* 글 하나에 딸린 파일: 포스터, 동영상 파일, 내용 세트의 이미지 */
+  const mediaRefs = r => r ? [r.poster, ...(r.videos || []).filter(v => v.type === 'file').map(v => v.ref), ...(r.sets || []).map(s => s.image)].filter(Boolean) : [];
 
   /* 처음 들어갈 실제 행사와 이용안내 */
   const basicEvent = () => ({ title: '변혁의 첫걸음 - 인권교육의 힘 展', keywords: ['평화', '교육'], start_date: '2026-11-20', end_date: '2026-12-05', time_text: '오전 11시 ~ 오후 5시 (11월 21·24·25·28일, 12월 1일은 오후 9시까지)', place: '서제주희망문화회관 3층 전시실', address: '제주시 월광로 59', target: '', fee: '무료', contact: '', poster: '', videos: [], published: true,
@@ -58,6 +59,14 @@
       } catch (e) { console.warn('파일 정리 실패', e); }
     };
 
+    // 저장·삭제하면서 더 이상 쓰지 않는 파일도 정리
+    const saveWith = async (c, row, old) => {
+      const id = await save(c, row), keep = mediaRefs(row);
+      await dropFiles(mediaRefs(old).filter(r => !keep.includes(r)));
+      return id;
+    };
+    const eraseWith = async (c, row) => { await erase(c, row.id); await dropFiles(mediaRefs(row)); };
+
     const events = {
       async list() {
         const c = F.collection(db, 'events');
@@ -65,16 +74,12 @@
         return r.sort((a, b) => b.start_date.localeCompare(a.start_date));
       },
       get: id => get('events', id),
-      async save(ev, old) {
-        const id = await save('events', ev), keep = mediaRefs(ev);
-        await dropFiles(mediaRefs(old).filter(r => !keep.includes(r)));
-        return id;
-      },
-      async remove(ev) { await erase('events', ev.id); await dropFiles(mediaRefs(ev)); }
+      save: (ev, old) => saveWith('events', ev, old),
+      remove: ev => eraseWith('events', ev)
     };
     const faqs = {
       list: async () => (await rows(F.query(F.collection(db, 'faqs')))).sort((a, b) => a.sort_order - b.sort_order || a.created_at.localeCompare(b.created_at)),
-      get: id => get('faqs', id), save: f => save('faqs', f), remove: id => erase('faqs', id)
+      get: id => get('faqs', id), save: (f, old) => saveWith('faqs', f, old), remove: f => eraseWith('faqs', f)
     };
     return {
       demo: false, isAdmin, events, faqs,
@@ -97,8 +102,8 @@
           return { rows: cut(r), total: n.data().count };
         },
         get: id => get('reviews', id),
-        save: r => save('reviews', r),
-        remove: id => erase('reviews', id)
+        save: (r, old) => saveWith('reviews', r, old),
+        remove: r => eraseWith('reviews', r)
       },
       async upload(file) {
         const ext = (file.name.split('.').pop() || 'bin').toLowerCase().replace(/[^a-z0-9]/g, '') || 'bin';
@@ -143,6 +148,12 @@
       };
     });
     const dropFiles = refs => Promise.all(refs.filter(r => r.startsWith('idb:')).map(r => idb('readwrite', s => s.delete(r.slice(4)))));
+    const putWith = async (t, row, old) => {
+      const id = put(t, copy(row)), keep = mediaRefs(row);
+      await dropFiles(mediaRefs(old).filter(r => !keep.includes(r)));
+      return id;
+    };
+    const dropWith = async (t, row) => { drop(t, row.id); await dropFiles(mediaRefs(row)); };
     return {
       demo: true,
       async isAdmin() { try { return sessionStorage.getItem('kj-admin') === '1'; } catch (e) { return false; } },
@@ -152,18 +163,14 @@
         async list() { const a = await this._admin(); return copy(load().events.filter(e => e.published || a)).sort((x, y) => y.start_date.localeCompare(x.start_date)); },
         _admin: async () => sessionStorage.getItem('kj-admin') === '1',
         async get(id) { const e = find('events', id); return e && (e.published || await this._admin()) ? copy(e) : null; },
-        async save(ev, old) {
-          const id = put('events', copy(ev)), keep = mediaRefs(ev);
-          await dropFiles(mediaRefs(old).filter(r => !keep.includes(r)));
-          return id;
-        },
-        async remove(ev) { load().reviews.forEach(r => { if (String(r.event_id) === String(ev.id)) r.event_id = null; }); drop('events', ev.id); await dropFiles(mediaRefs(ev)); }
+        save: (ev, old) => putWith('events', ev, old),
+        async remove(ev) { load().reviews.forEach(r => { if (String(r.event_id) === String(ev.id)) r.event_id = null; }); await dropWith('events', ev); }
       },
       faqs: {
         list: async () => copy(load().faqs).sort((a, b) => a.sort_order - b.sort_order || a.id - b.id),
         get: async id => copy(find('faqs', id)),
-        save: async f => put('faqs', f),
-        remove: async id => drop('faqs', id)
+        save: (f, old) => putWith('faqs', f, old),
+        remove: f => dropWith('faqs', f)
       },
       reviews: {
         async list({ page = 1, size = 10, q = '', eventId } = {}) {
@@ -172,8 +179,8 @@
           return { rows: rows.slice((page - 1) * size, page * size).map(copy), total: rows.length };
         },
         async get(id) { const r = find('reviews', id); return copy(r); },
-        save: async r => put('reviews', r),
-        remove: async id => drop('reviews', id)
+        save: (r, old) => putWith('reviews', r, old),
+        remove: r => dropWith('reviews', r)
       },
       async upload(file) { const k = Date.now() + '-' + Math.random().toString(36).slice(2); await idb('readwrite', s => s.put(file, k)); return 'idb:' + k; },
       discard: dropFiles,

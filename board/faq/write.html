@@ -14,7 +14,7 @@
 <main id="main">
 <div class="page-head"><div class="wrap"><h1>안내 등록</h1></div></div>
 <form id="form" class="wrap block form" hidden><div class="row"><div class="f"><label for="category">분류</label><select id="category"><option>행사 참여</option><option>방문·교통</option><option>커뮤니티</option><option>기타</option></select></div><div class="f"><label for="sort_order">순서</label><input id="sort_order" type="number" value="100" required><small>숫자가 작을수록 위에 표시됩니다.</small></div></div>
-<div class="f"><label for="title">질문 <i>필수</i></label><input id="title" required maxlength="100"></div><div class="f"><label for="body">답변 <i>필수</i></label><textarea id="body" rows="8" required maxlength="5000"></textarea></div>
+<div class="f"><label for="title">질문 <i>필수</i></label><input id="title" required maxlength="100"></div><div class="f"><span class="lb" id="setsl">답변 <i>필수</i></span><div id="sets" role="group" aria-labelledby="setsl"></div></div>
 <p class="error" role="alert"></p><p class="btns"><button class="btn" type="submit">저장</button><a class="btn line" href="list.html">취소</a></p></form>
 </main>
 <noscript><p class="wrap">행사와 게시판을 보려면 자바스크립트를 켜 주세요. 문의: 064-758-7480</p></noscript>

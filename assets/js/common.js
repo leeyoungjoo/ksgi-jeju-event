@@ -73,6 +73,88 @@
     <span class="meta">${fmtRange(e)}</span><span class="meta">${esc(e.place)}</span></a></li>`;
   const text = s => esc(s).split(/\n{2,}/).map(p => `<p>${p.replace(/\n/g, '<br>')}</p>`).join('');
 
+  /* ───────── 내용 세트(이미지+글) ─────────
+     글의 sets에 [{ image, text }]로 저장하고, body에는 글만 이어 붙여 함께 둔다. 세트가 없던 예전 글은 body를 그대로 보여준다. */
+  const MAX_SETS = 20, PHOTO_ONLY = '(사진)';
+  const hasSets = r => Array.isArray(r.sets) && r.sets.length > 0;
+  const hasBody = r => hasSets(r) || !!r.body;
+  const bodyHTML = r => hasSets(r)
+    ? `<div class="sets">${r.sets.map((s, i) => `<div class="set">${s.image ? `<img alt="${esc(r.title)} 사진 ${i + 1}" loading="lazy" data-media="${esc(s.image)}">` : ''}${s.text ? `<div>${text(s.text)}</div>` : ''}</div>`).join('')}</div>`
+    : text(r.body);
+  const imageOk = f => /^image\/(jpeg|png|webp|gif)$/.test(f.type) && f.size <= 10 * 1048576;
+  const IMAGE_RULE = 'JPG, PNG, WebP, GIF 형식의 10MB 이하 이미지만 올릴 수 있습니다.';
+
+  /* 세트 편집기. 새 이미지는 저장 버튼을 누를 때 업로드한다. */
+  function setEditor(el, r, max) {
+    el.innerHTML = '<div class="set-list"></div><button class="btn line" type="button">+ 세트 추가</button><small>세트마다 이미지와 글을 함께 넣거나 하나만 넣을 수 있습니다. 위에서부터 차례로 보입니다.</small>';
+    const list = el.firstElementChild, addBtn = el.children[1], data = new Map();
+    const items = () => [...list.children].map(n => data.get(n));
+    const renumber = () => {
+      const a = [...list.children];
+      a.forEach((n, i) => {
+        n.setAttribute('aria-label', `세트 ${i + 1}`); $('.set-no', n).textContent = `세트 ${i + 1}`;
+        $('.up', n).disabled = i === 0; $('.down', n).disabled = i === a.length - 1;
+      });
+      addBtn.disabled = a.length >= MAX_SETS;
+    };
+    const add = ({ image = '', text: t = '' } = {}) => {
+      const s = { image, file: null, text: t }, n = document.createElement('div');
+      let blob = '';
+      n.className = 'set-edit'; n.setAttribute('role', 'group'); data.set(n, s);
+      n.innerHTML = `<div class="set-head"><b class="set-no"></b><button type="button" class="btn small line up">위로</button><button type="button" class="btn small line down">아래로</button><button type="button" class="btn small line del">세트 삭제</button></div>
+        <div class="set-cols"><div><div class="set-img"></div><label class="btn small line pick"><span></span><input class="sr" type="file" accept="image/jpeg,image/png,image/webp,image/gif"></label><button type="button" class="btn small line noimg">이미지 빼기</button></div>
+        <label><span class="lb">글</span><textarea rows="7" maxlength="${max}"></textarea></label></div>`;
+      const draw = () => {
+        if (blob) { URL.revokeObjectURL(blob); blob = ''; }
+        const has = s.file || s.image, box = $('.set-img', n);
+        box.innerHTML = has ? `<img alt="고른 이미지"${s.file ? '' : ` data-media="${esc(s.image)}"`}>` : '<span>이미지 없음</span>';
+        if (s.file) box.firstChild.src = blob = URL.createObjectURL(s.file); else hydrate(box);
+        $('.pick span', n).textContent = has ? '이미지 바꾸기' : '이미지 고르기'; $('.noimg', n).hidden = !has;
+      };
+      $('textarea', n).value = t;
+      $('textarea', n).oninput = e => s.text = e.target.value;
+      $('input', n).onchange = e => {
+        const f = e.target.files[0]; e.target.value = ''; if (!f) return;
+        if (!imageOk(f)) return alert(IMAGE_RULE);
+        s.file = f; draw();
+      };
+      $('.noimg', n).onclick = () => { s.file = null; s.image = ''; draw(); $('.pick input', n).focus(); };
+      $('.up', n).onclick = () => { n.previousElementSibling.before(n); renumber(); n.scrollIntoView({ block: 'nearest' }); };
+      $('.down', n).onclick = () => { n.nextElementSibling.after(n); renumber(); n.scrollIntoView({ block: 'nearest' }); };
+      $('.del', n).onclick = () => {
+        if ((s.file || s.image || s.text.trim()) && !confirm('이 세트를 삭제할까요?')) return;
+        if (blob) URL.revokeObjectURL(blob);
+        data.delete(n); n.remove(); if (!list.children.length) add(); renumber(); addBtn.focus();
+      };
+      list.append(n); draw(); renumber(); return n;
+    };
+    addBtn.onclick = () => { const n = add(); n.scrollIntoView({ block: 'center' }); $('.pick input', n).focus({ preventScroll: true }); };
+    if (r && hasSets(r)) r.sets.forEach(add); else add({ text: r ? r.body : '' });
+    return {
+      /* 업로드 전에 부르는 확인. 내용이 하나라도 있으면 true */
+      check() {
+        const n = items().map(s => s.text.trim()).filter(Boolean).join('\n\n').length;
+        if (n > max) throw new Error(`글이 모두 합쳐 ${n.toLocaleString()}자입니다. ${max.toLocaleString()}자 이하로 줄여 주세요.`);
+        return items().some(s => s.file || s.image || s.text.trim());
+      },
+      async collect(send) {
+        const sets = [];
+        for (const s of items()) {
+          const t = s.text.trim(); if (!s.file && !s.image && !t) continue;
+          sets.push({ image: s.file ? await send(s.file) : s.image, text: t });
+        }
+        return { sets, body: sets.map(s => s.text).filter(Boolean).join('\n\n') || (sets.length ? PHOTO_ONLY : '') };
+      }
+    };
+  }
+  /* 파일을 올리며 저장. 실패하면 이번에 올린 파일을 지운다. */
+  async function withUploads(btn, fn) {
+    const label = btn.textContent, uploaded = [];
+    try { return await fn(async f => { btn.textContent = '파일 올리는 중'; const r = await S.upload(f); uploaded.push(r); return r; }); }
+    catch (e) { await S.discard(uploaded).catch(() => {}); throw e; }
+    finally { btn.textContent = label; }
+  }
+
   /* 페이지 번호 */
   const pager = (page, pages, href) => {
     if (pages < 2) return '';
@@ -148,7 +230,7 @@
   });
   try { const m = sessionStorage.getItem('kj-flash'); if (m) { sessionStorage.removeItem('kj-flash'); toast(m); } } catch (e) { /* 무시 */ }
 
-  Object.assign(KJ, { C, url, $, esc, params, idParam, parts, fmt, fmtRange, stamp, status, parseVideo, videoHTML, hydrate, poster, tags, badge, eventCard, text, pager, toast, flash, empty, notFound, onSubmit, requireAdmin, admin,
+  Object.assign(KJ, { C, url, $, esc, params, idParam, parts, fmt, fmtRange, stamp, status, parseVideo, videoHTML, hydrate, poster, tags, badge, eventCard, text, hasBody, bodyHTML, imageOk, IMAGE_RULE, setEditor, withUploads, pager, toast, flash, empty, notFound, onSubmit, requireAdmin, admin,
     /* 데이터를 못 불러왔을 때 빈 화면 대신 안내 */
     run: (el, fn) => fn().catch(e => { console.error(e); el.innerHTML = empty('내용을 불러오지 못했습니다.', '인터넷 연결을 확인하고 새로고침해 주세요.'); }) });
 })();

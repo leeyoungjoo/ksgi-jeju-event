@@ -1,7 +1,7 @@
 (async () => {
   const { $, esc, store } = KJ, form = $('#form'), id = KJ.idParam();
   if (!(await KJ.requireAdmin())) return;
-  const FIELDS = ['title', 'start_date', 'end_date', 'time_text', 'place', 'address', 'target', 'fee', 'contact', 'summary', 'body'];
+  const FIELDS = ['title', 'start_date', 'end_date', 'time_text', 'place', 'address', 'target', 'fee', 'contact', 'summary'];
   let old = null, posterRef = '', videos = [], keywords = [];
   if (id) {
     old = await store.events.get(id).catch(() => null);
@@ -12,6 +12,7 @@
     $('#published').checked = old.published; posterRef = old.poster; videos = old.videos.map(v => ({ ...v })); keywords = [...old.keywords];
     $('#cancel').href = 'event_detail.html?id=' + id;
   } else { $('#place').value = KJ.C.siteName; $('#address').value = KJ.C.mapQuery; $('#contact').value = KJ.C.phone; }
+  const sets = KJ.setEditor($('#sets'), old, 10000);
   form.hidden = false;
 
   $('#kws').innerHTML = KJ.KEYWORDS.map(k => `<label><input type="checkbox" value="${k}"${keywords.includes(k) ? ' checked' : ''}> ${k} 행사</label>`).join('');
@@ -22,7 +23,7 @@
     const b = $('#posterNow button'); if (b) b.onclick = () => { posterRef = ''; drawPoster(); };
     KJ.hydrate($('#posterNow'));
   };
-  $('#poster').onchange = e => { const f = e.target.files[0]; if (f && (!/^image\/(jpeg|png|webp|gif)$/.test(f.type) || f.size > 10 * 1048576)) { alert('JPG, PNG, WebP, GIF 형식의 10MB 이하 이미지만 올릴 수 있습니다.'); e.target.value = ''; } };
+  $('#poster').onchange = e => { const f = e.target.files[0]; if (f && !KJ.imageOk(f)) { alert(KJ.IMAGE_RULE); e.target.value = ''; } };
   drawPoster();
 
   /* 동영상: 새 파일은 저장 버튼을 누를 때 업로드 */
@@ -54,19 +55,17 @@
     const ev = {}; FIELDS.forEach(k => ev[k] = $('#' + k).value.trim());
     ev.end_date = ev.end_date || ev.start_date;
     if (ev.end_date < ev.start_date) throw new Error('종료일이 시작일보다 빠릅니다.');
-    const btn = $('[type=submit]', form), uploaded = [];
-    const send = async f => { btn.textContent = '파일 올리는 중'; const r = await store.upload(f); uploaded.push(r); return r; };
-    let saved;
-    try {
+    sets.check();
+    const saved = await KJ.withUploads($('[type=submit]', form), async send => {
       const f = $('#poster').files[0];
       ev.poster = f ? await send(f) : posterRef;
+      Object.assign(ev, await sets.collect(send));
       ev.videos = [];
       for (const v of videos) ev.videos.push({ type: v.type, ref: v.file ? await send(v.file) : v.ref, title: (v.title || '').trim() });
       ev.keywords = keywords; ev.published = $('#published').checked;
       if (id) ev.id = id;
-      saved = await store.events.save(ev, old);
-    } catch (e) { await store.discard(uploaded).catch(() => {}); throw e; }
-    finally { btn.textContent = '저장'; }
+      return store.events.save(ev, old);
+    });
     KJ.flash('행사를 저장했습니다.'); location.href = 'event_detail.html?id=' + saved;
   });
 })();

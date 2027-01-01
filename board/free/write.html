@@ -16,7 +16,7 @@
 <form id="form" class="wrap block form" hidden>
 <div class="f"><label for="event_id">관련 행사</label><select id="event_id"><option value="">선택 안 함</option></select></div>
 <div class="f"><label for="title">제목 <i>필수</i></label><input id="title" required maxlength="100"></div>
-<div class="f"><label for="body">내용 <i>필수</i></label><textarea id="body" rows="10" required maxlength="5000"></textarea></div>
+<div class="f"><span class="lb" id="setsl">내용 <i>필수</i></span><div id="sets" role="group" aria-labelledby="setsl"></div></div>
 <div class="f"><label for="video_url">동영상 주소</label><input id="video_url" type="url" placeholder="https://www.youtube.com/watch?v=..."><small>유튜브나 비메오 주소를 넣으면 글 안에서 재생됩니다.</small></div>
 <div class="f"><label for="nickname">작성자 <i>필수</i></label><input id="nickname" required maxlength="20"></div>
 <p class="note">참가자의 얼굴, 이름, 연락처가 드러나는 내용은 본인의 동의를 받은 뒤 올려 주세요.</p>

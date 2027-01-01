@@ -21,7 +21,7 @@
       ${e.address ? `<a class="btn line" target="_blank" rel="noopener" href="https://map.naver.com/p/search/${q}">네이버 지도</a><a class="btn line" target="_blank" rel="noopener" href="https://map.kakao.com/link/search/${q}">카카오맵</a>` : ''}</p>
       <p class="btns admin-only"><a class="btn small" href="event_write.html?id=${e.id}">수정</a><button class="btn small danger" type="button" id="del">삭제</button></p></div></div>
       ${e.videos.length ? `<section><h2>행사 영상</h2><div class="videos${e.videos.length === 1 ? ' one' : ''}">${e.videos.map(KJ.videoHTML).join('')}</div></section>` : ''}
-      ${e.body ? `<section class="body"><h2>행사 소개</h2>${KJ.text(e.body)}</section>` : ''}
+      ${KJ.hasBody(e) ? `<section class="body"><h2>행사 소개</h2>${KJ.bodyHTML(e)}</section>` : ''}
       <section id="rv"></section><p class="btns"><a class="btn line" href="event_list.html">목록으로</a></p>`;
     KJ.hydrate(el);
     if ($('#cal')) $('#cal').onclick = () => {
@@ -35,7 +35,7 @@
       } catch (x) { if (x.name !== 'AbortError') KJ.toast('공유하지 못했습니다. 주소창의 주소를 복사해 주세요.'); }
     };
     $('#del').onclick = async () => {
-      if (!confirm(`'${e.title}' 행사를 삭제할까요?\n올린 포스터와 동영상도 함께 지워지며 되돌릴 수 없습니다.`)) return;
+      if (!confirm(`'${e.title}' 행사를 삭제할까요?\n올린 이미지와 동영상도 함께 지워지며 되돌릴 수 없습니다.`)) return;
       try { await KJ.store.events.remove(e); KJ.flash('행사를 삭제했습니다.'); location.href = 'event_list.html'; } catch (x) { KJ.toast(x.message); }
     };
     if (e.start_date <= KJ.today()) {
