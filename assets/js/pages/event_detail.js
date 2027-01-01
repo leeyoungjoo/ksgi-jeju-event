@@ -14,8 +14,8 @@
     const past = KJ.status(e).key === 'past';
     const row = (t, v) => v ? `<dt>${t}</dt><dd>${v}</dd>` : '';
     const q = encodeURIComponent(e.address);
-    el.innerHTML = `<div class="detail-top"><div class="poster">${KJ.poster(e)}</div><div>
-      <p>${KJ.badge(e)} ${KJ.tags(e)}</p><h1>${esc(e.title)}${e.published ? '' : ' (비공개)'}</h1>${e.summary ? `<p class="lead">${esc(e.summary)}</p>` : ''}
+    el.innerHTML = `<div class="detail-top"><div class="poster">${KJ.poster(e)}${KJ.badge(e)}</div><div>
+      <p>${KJ.tags(e)}</p><h1>${esc(e.title)}${e.published ? '' : ' (비공개)'}</h1>${e.summary ? `<p class="lead">${esc(e.summary)}</p>` : ''}
       <dl class="info">${row('날짜', KJ.fmtRange(e))}${row('시간', esc(e.time_text))}${row('장소', esc(e.place) + (e.address ? `<br><small>${esc(e.address)}</small>` : ''))}${row('대상', esc(e.target))}${row('참가비', esc(e.fee))}${row('문의', esc(e.contact))}</dl>
       <p class="btns">${past ? '' : '<button class="btn" type="button" id="cal">내 캘린더에 추가</button>'}<button class="btn line" type="button" id="share">공유하기</button>
       ${e.address ? `<a class="btn line" target="_blank" rel="noopener" href="https://map.naver.com/p/search/${q}">네이버 지도</a><a class="btn line" target="_blank" rel="noopener" href="https://map.kakao.com/link/search/${q}">카카오맵</a>` : ''}</p>
