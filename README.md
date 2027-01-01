@@ -57,6 +57,10 @@ Vercel에서:
 - 메뉴·머리말·꼬리말: `assets/js/common.js`
 - 색·글꼴: `assets/css/style.css`
 
+## SNS 공유
+
+공유할 때 나오는 대표 이미지는 `assets/img/share.jpg`(1200×630), 제목과 설명은 각 HTML의 `og:title`, `og:description`입니다. 정식 주소가 바뀌면 `og:image`와 `og:url`의 주소도 함께 바꿔야 합니다.
+
 ## 글꼴
 
 제목과 본문 모두 Pretendard입니다. SIL OFL이며 라이선스 파일은 `assets/fonts/pretendard`에 있습니다.
