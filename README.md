@@ -61,6 +61,8 @@ Vercel에서:
 
 공유할 때 나오는 대표 이미지는 `assets/img/share.jpg`(1200×630), 제목과 설명은 각 HTML의 `og:title`, `og:description`입니다. 정식 주소가 바뀌면 `og:image`와 `og:url`의 주소도 함께 바꿔야 합니다. 대표 이미지를 바꿀 때는 `og:image` 끝의 `?v=` 숫자를 올려야 SNS가 새 이미지를 다시 가져갑니다.
 
+행사 주소를 공유하면 대표 이미지는 그대로이고, 제목과 설명만 행사명·기간·장소·한 줄 소개(없으면 상세 내용)로 나옵니다. SNS가 미리보기를 요청할 때만 `middleware.js`가 넣어 주며, 행사 주소 끝에 `&share=1`을 붙여 열면 브라우저에서도 결과를 확인할 수 있습니다.
+
 ## 글꼴
 
 제목과 본문 모두 Pretendard입니다. SIL OFL이며 라이선스 파일은 `assets/fonts/pretendard`에 있습니다.
