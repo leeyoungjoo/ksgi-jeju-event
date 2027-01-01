@@ -59,7 +59,7 @@ Vercel에서:
 
 ## SNS 공유
 
-공유할 때 나오는 대표 이미지는 `assets/img/share.jpg`(1200×630), 제목과 설명은 각 HTML의 `og:title`, `og:description`입니다. 정식 주소가 바뀌면 `og:image`와 `og:url`의 주소도 함께 바꿔야 합니다.
+공유할 때 나오는 대표 이미지는 `assets/img/share.jpg`(1200×630), 제목과 설명은 각 HTML의 `og:title`, `og:description`입니다. 정식 주소가 바뀌면 `og:image`와 `og:url`의 주소도 함께 바꿔야 합니다. 대표 이미지를 바꿀 때는 `og:image` 끝의 `?v=` 숫자를 올려야 SNS가 새 이미지를 다시 가져갑니다.
 
 ## 글꼴
 
