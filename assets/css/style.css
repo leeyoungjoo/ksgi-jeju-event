@@ -38,7 +38,10 @@ h1{font-size:clamp(34px,4.7vw,60px)}h2{font-size:clamp(27px,3.1vw,40px)}h3{font-
 .hero>img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:50% 45%}
 .hero>img{transform-origin:68% 62%;animation:drift 22s ease-in-out infinite alternate}
 @keyframes drift{from{transform:scale(1)}to{transform:scale(1.09) translate(-1.2%,.8%)}}
-.hero .wrap>*{animation:rise .9s cubic-bezier(.2,.7,.3,1) both}.hero p{animation-delay:.15s!important}.hero .btn{animation-delay:.3s!important}
+:is(.hero,.page-head) .wrap>*{animation:rise .9s cubic-bezier(.2,.7,.3,1) both}:is(.hero,.page-head) .wrap>:nth-child(2){animation-delay:.15s}:is(.hero,.page-head) .wrap>:nth-child(3){animation-delay:.3s}
+/* 스크롤하면 나타나는 모듈 (common.js에서 붙임) */
+.rv{opacity:0}.rv-on{animation:rise .8s cubic-bezier(.2,.7,.3,1) both;animation-delay:var(--rv,0s)}
+@media print{.rv{opacity:1}}
 @keyframes rise{from{opacity:0;transform:translateY(18px)}}
 .hero::after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,#1d4585eb,#1d4585c7 32%,#1d458573 50%,#1d458500 72%)}
 .hero .wrap{position:relative;z-index:1;padding-top:clamp(48px,7vh,84px);color:#fff}
@@ -185,4 +188,4 @@ footer nav{display:flex;flex-wrap:wrap;align-items:start;gap:4px 28px}footer nav
  .video-list li{grid-template-columns:56px minmax(0,1fr) auto}.video-list small{display:none}
  .history li{grid-template-columns:84px minmax(0,1fr)}
 }
-@media(prefers-reduced-motion:reduce){*,.hero>img,.hero .wrap>*{transition:none!important;animation:none!important}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}.rv{opacity:1}}
